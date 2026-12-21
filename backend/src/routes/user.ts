@@ -1,9 +1,11 @@
 import {Router} from "express";
 import bcrypt from "bcrypt";
 import {User} from "../models/User.js";
+import {Purchase} from "../models/Purchase.js";
 import express from "express";
 import {z} from "zod";
 import Jwt from "jsonwebtoken";
+import {authenticateUser} from "../middlewares/auth.js";
 
 const app = express();
 
@@ -111,10 +113,27 @@ userRouter.post("/signin",async (req,res)=>{
 
 })
 
-userRouter.get("/purchased/courses",(req,res)=>{
-    res.json({
-        message:"purchesed courses by user "
-    })
-})
+// Lists completed purchases for the authenticated user with the associated course details.
+userRouter.get("/purchased/courses",authenticateUser,async (req,res)=>{
+    if (req.auth?.role !== "user") {
+        return res.status(401).json({message:"User authentication is required"});
+    }
+
+    try {
+        const purchases = await Purchase.find({
+            userId:req.auth.userId,
+            status:"completed"
+        })
+            .select("courseId amountInMinorUnits currency status paidAt createdAt")
+            .populate("courseId", "title description imageId priceInMinorUnits currency")
+            .sort({createdAt:-1});
+
+        return res.json({purchases});
+    } catch (error) {
+        console.error("Error retrieving purchased courses:", error);
+        return res.status(500).json({message:"Unable to retrieve purchased courses"});
+    }
+});
+
 
 export{userRouter};

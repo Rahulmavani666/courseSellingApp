@@ -36,16 +36,21 @@ npm start
 | --- | --- | --- |
 | POST | `/api/v1/users/signup` | Creates a user account |
 | POST | `/api/v1/users/signin` | Verifies credentials and returns a user JWT |
-| GET | `/api/v1/users/purchased/courses` | Purchased-courses placeholder |
-| POST | `/api/v1/course/purchase` | Purchase placeholder |
-| GET | `/api/v1/course/preview` | Course-preview placeholder |
+| GET | `/api/v1/users/purchased/courses` | Lists this user's completed purchases with course details |
+| POST | `/api/v1/course/purchase` | Creates a pending purchase for a published course |
+| GET | `/api/v1/course/preview` | Public list of published courses |
+| GET | `/api/v1/course/:courseId/content` | Returns course content to a user with a completed purchase |
 | POST | `/api/v1/admin/signup` | Creates an admin account |
 | POST | `/api/v1/admin/login` | Verifies credentials and returns an admin JWT |
-| POST | `/api/v1/admin/courses` | Not implemented (501) |
-| DELETE | `/api/v1/admin/courses/:courseId` | Not implemented (501) |
-| GET | `/api/v1/admin/courses/:courseId/content` | Not implemented (501) |
-| POST | `/api/v1/admin/courses/:courseId/content` | Not implemented (501) |
-| PATCH | `/api/v1/admin/courses/:courseId/content` | Not implemented (501) |
+| POST | `/api/v1/admin/courses` | Creates a course for the authenticated admin |
+| DELETE | `/api/v1/admin/courses/:courseId` | Deletes the course, lessons, and related purchases |
+| GET | `/api/v1/admin/courses/:courseId/content` | Lists lessons for an admin-owned course |
+| POST | `/api/v1/admin/courses/:courseId/content` | Adds a lesson to an admin-owned course |
+| PUT | `/api/v1/admin/courses/:courseId/content/:contentId` | Updates a lesson in an admin-owned course |
+
+Sign-in returns a JWT. Send it in the `Authorization: Bearer <token>` header for protected user and admin routes. User and admin tokens use separate secrets and role claims. Admin signup is currently public to support initial setup; restrict it before production.
+
+Course access requires a `Purchase` with status `completed` for the authenticated user. The purchase endpoint currently creates pending records; a payment provider or trusted payment-confirmation flow must mark a purchase completed before course content is available.
 
 ## Data model
 
@@ -73,4 +78,4 @@ For example, a lesson's `courseId` must match the `_id` of its course. `priceInM
 
 All models include `createdAt` and `updatedAt` timestamps. Mongoose references describe the relationships but do not automatically enforce that the referenced documents exist.
 
-These routes are scaffolding. Authentication and route persistence still need implementation. Do not use the admin endpoints in production yet.
+The user purchase, purchased-courses, and course-preview routes are still placeholders. Deleting a course permanently deletes its lessons and purchase records. Use the admin endpoints only with trusted accounts.
