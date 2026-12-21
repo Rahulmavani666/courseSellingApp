@@ -7,7 +7,8 @@ import {env} from "node:process";
 const envPath = resolve(dirname(fileURLToPath(import.meta.url)), "../.env");
 config({path: envPath});
 
-export async function connectDB(): Promise<void> {
+
+ async function connectDB(): Promise<void> {
     const mongoUri = env.MONGODB_URI?.trim();
 
     if (!mongoUri) {
@@ -17,3 +18,5 @@ export async function connectDB(): Promise<void> {
     await connect(mongoUri);
     console.log("Connected to MongoDB");
 }
+
+export {connectDB};

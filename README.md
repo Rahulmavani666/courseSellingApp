@@ -4,13 +4,16 @@ An early-stage backend for a course-selling application, built with Express and 
 
 ## Run locally
 
-Set `MONGODB_URI` in `backend/.env` to your MongoDB connection string. For a local MongoDB instance, for example:
+Set these values in `backend/.env`:
 
 ```env
 MONGODB_URI=mongodb://127.0.0.1:27017/courseSellingApp
+API_PORT=4000
+JWT_SECRET_FOR_USERS=replace-with-a-long-random-user-secret
+JWT_SECRET_FOR_ADMIN=replace-with-a-different-long-random-admin-secret
 ```
 
-Keep `backend/.env` private; do not commit it.
+Use different, strong random values for the two JWT secrets. Keep `backend/.env` private; do not commit it.
 
 ```bash
 cd backend
@@ -18,7 +21,7 @@ npm install
 npm run dev
 ```
 
-The app connects to MongoDB before listening at `http://localhost:3000`. If the URI is missing or the database is unreachable, startup fails instead of starting without a database.
+The app connects to MongoDB before listening at `http://localhost:4000` by default. If the URI is missing or the database is unreachable, startup fails instead of starting without a database.
 
 For a production-style run, build the TypeScript files and start the compiled entry point:
 
@@ -31,13 +34,13 @@ npm start
 
 | Method | Path | Current behavior |
 | --- | --- | --- |
-| POST | `/api/v1/users/signup` | Signup placeholder |
-| POST | `/api/v1/users/signin` | Sign-in placeholder |
+| POST | `/api/v1/users/signup` | Creates a user account |
+| POST | `/api/v1/users/signin` | Verifies credentials and returns a user JWT |
 | GET | `/api/v1/users/purchased/courses` | Purchased-courses placeholder |
 | POST | `/api/v1/course/purchase` | Purchase placeholder |
 | GET | `/api/v1/course/preview` | Course-preview placeholder |
-| POST | `/api/v1/admin/signup` | Not implemented (501) |
-| POST | `/api/v1/admin/login` | Not implemented (501) |
+| POST | `/api/v1/admin/signup` | Creates an admin account |
+| POST | `/api/v1/admin/login` | Verifies credentials and returns an admin JWT |
 | POST | `/api/v1/admin/courses` | Not implemented (501) |
 | DELETE | `/api/v1/admin/courses/:courseId` | Not implemented (501) |
 | GET | `/api/v1/admin/courses/:courseId/content` | Not implemented (501) |

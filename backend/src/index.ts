@@ -15,8 +15,11 @@ app.use("/api/v1/users",userRouter);
 app.use("/api/v1/course",courseRouter);
 app.use("/api/v1/admin",adminRouter);
 
+
 await connectDB();
 
-app.listen(3000, () => {
-  console.log("Server listening at http://localhost:3000");
+const port = Number(process.env.API_PORT ?? 4000);
+
+app.listen(port, () => {
+  console.log(`Server listening at http://localhost:${port}`);
 });
