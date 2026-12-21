@@ -30,6 +30,32 @@ npm run build
 npm start
 ```
 
+## Run with Docker
+
+Install and start Docker Desktop, then make sure `backend/.env` contains the user and admin JWT secrets. Compose starts the backend and a local MongoDB replica set; it overrides `MONGODB_URI` inside the container, so the URI in `backend/.env` is not used by this Docker setup.
+
+From the repository root, build the backend image and start both containers:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs -f backend
+```
+
+The API is available at `http://localhost:4000`. For a quick check, open `http://localhost:4000/api/v1/course/preview` or call it with:
+
+```bash
+curl http://localhost:4000/api/v1/course/preview
+```
+
+Stop the containers while keeping the MongoDB data with:
+
+```bash
+docker compose down
+```
+
+MongoDB data is stored in the `mongo_data` Docker volume and survives `docker compose down`. `docker compose down -v` also deletes that volume and its data.
+
 ## Routes
 
 | Method | Path | Current behavior |
